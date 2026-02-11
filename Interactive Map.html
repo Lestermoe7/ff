@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kurdish Regions and Conflict Areas (2025–2026)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+  body {
+    margin: 0;
+    background: #efece6;
+    font-family: "Georgia", "Times New Roman", serif;
+  }
+
+  #map {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .popup {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .legend {
+    background: rgba(255, 255, 255, 0.96);
+    padding: 14px 16px;
+    border-radius: 8px;
+    width: 260px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    font-size: 13px;
+    color: #333;
+  }
+
+  .legend h4 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .legend-swatch {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 3px;
+    border: 1px solid #777;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+
+<body>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* =========================
+   MAP SETUP
+   ========================= */
+const map = L.map('map', {
+  zoomControl: true,
+  scrollWheelZoom: true,
+  dragging: true
+});
+
+const bounds = [
+  [34.8, 38.2],
+  [39.2, 45.2]
+];
+map.fitBounds(bounds);
+map.setMaxBounds(bounds);
+
+L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  { attribution: "&copy; OpenStreetMap contributors" }
+).addTo(map);
+
+/* =========================
+   KURDISH REGION (GREY)
+   CLICK TO TOGGLE INFO
+   ========================= */
+const kurdishRegion = L.polygon([
+  [39.6, 41.2],
+  [38.6, 44.9],
+  [36.9, 46.2],
+  [35.1, 44.6],
+  [34.5, 42.1],
+  [35.6, 39.1],
+  [37.9, 38.6]
+], {
+  fillColor: "#cfc6b8",
+  fillOpacity: 0.6,
+  color: "#8b8378",
+  weight: 1
+})
+.addTo(map)
+.bindPopup(
+  `<div class="popup">
+    <strong>Kurdish-inhabited regions</strong><br>
+    Areas with a historically significant Kurdish population across
+    Turkey, Syria, Iraq, and Iran.
+   </div>`
+);
+
+/* =========================
+   CONFLICT ZONE (BROWN)
+   CLICK TO TOGGLE INFO
+   ========================= */
+const conflictZone = L.polygon([
+  [37.5, 42.2],
+  [37.5, 39.7],
+  [35.7, 38.9],
+  [35.7, 41.7]
+], {
+  fillColor: "#d8a15d",
+  fillOpacity: 0.75,
+  color: "#9c6b2f",
+  weight: 1.5
+})
+.addTo(map)
+.bindPopup(
+  `<div class="popup">
+    <strong>Conflict-affected area (2025–2026)</strong><br>
+    Region directly impacted by Kurdish–Syrian clashes and subsequent
+    political and military reintegration.
+   </div>`
+);
+
+/* =========================
+   EVENT POINTS (HOVER)
+   ========================= */
+const events = [
+  {
+    name: "Qamishli",
+    coords: [37.05, 41.22],
+    date: "30–31 Jan 2026",
+    desc: "Ceasefire agreement and integration of Kurdish internal security forces."
+  },
+  {
+    name: "Al-Hasakah",
+    coords: [36.50, 40.75],
+    date: "Jan 2026",
+    desc: "Deployment of Syrian Interior Ministry units."
+  },
+  {
+    name: "Al-Malikiyah (Derik)",
+    coords: [37.18, 42.14],
+    date: "Mid-Jan 2026",
+    desc: "Front-line clashes prior to the ceasefire."
+  },
+  {
+    name: "Rmeilane Oil Fields",
+    coords: [37.10, 41.90],
+    date: "Feb 2026",
+    desc: "Transfer of oil infrastructure to Syrian state control."
+  },
+  {
+    name: "Raqqa",
+    coords: [35.95, 39.01],
+    date: "Jan 2026",
+    desc: "Reassertion of Syrian government authority following SDF withdrawal."
+  },
+  {
+    name: "Deir ez-Zor",
+    coords: [35.33, 40.14],
+    date: "Jan 2026",
+    desc: "Strategic oil and gas region reclaimed by Damascus."
+  }
+];
+
+events.forEach(e => {
+  L.circleMarker(e.coords, {
+    radius: 5,
+    fillColor: "#6b4e2e",
+    color: "#3f2b16",
+    weight: 1,
+    fillOpacity: 0.95
+  })
+  .addTo(map)
+  .bindTooltip(
+    `<strong>${e.name}</strong><br>
+     <em>${e.date}</em><br>
+     ${e.desc}`,
+    { sticky: true }
+  );
+});
+
+/* =========================
+   LEFT LEGEND
+   ========================= */
+const legend = L.control({ position: "topleft" });
+
+legend.onAdd = function () {
+  const div = L.DomUtil.create("div", "legend");
+  div.innerHTML = `
+    <h4>Map Key</h4>
+
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#cfc6b8;"></div>
+      <div>
+        <strong>Kurdish-inhabited regions</strong><br>
+        Areas with a long-standing Kurdish population.
+      </div>
+    </div>
+
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#d8a15d;"></div>
+      <div>
+        <strong>Conflict-affected area (2025–2026)</strong><br>
+        Zones directly impacted by recent conflict dynamics.
+      </div>
+    </div>
+
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#6b4e2e; border-radius:50%;"></div>
+      <div>
+        <strong>Documented conflict locations</strong><br>
+        Hover to view dates and descriptions.
+      </div>
+    </div>
+  `;
+  return div;
+};
+
+legend.addTo(map);
+</script>
+</body>
+</html>
